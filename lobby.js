@@ -310,7 +310,7 @@ extra.textContent = [
   "#lback{position:fixed;z-index:20;left:calc(env(safe-area-inset-left,0px) + 8px);top:calc(env(safe-area-inset-top,0px) + 76px);min-width:52px;height:52px;padding:0 6px;border-radius:26px;border:3px solid #120804;background:rgba(120,70,36,.92);color:#fff3d8;font:700 12px sans-serif;line-height:1.1;direction:rtl;touch-action:none}",
   "#lback i{display:block;font:700 20px/1 sans-serif}",
   "#lback.sure{background:#c0341d;padding:0 14px}",
-  "@media (orientation:portrait){#lback{top:calc(50vw + 16px)}}",
+  "@media (orientation:portrait){#lback{top:calc(50vw + 170px)}}",
   "#lback.over{top:calc(env(safe-area-inset-top,0px) + 8px)}",
   "@media (orientation:landscape) and (max-height:560px){body:not(.padon) #qp0{left:66px}}"
 ].join("\n");
