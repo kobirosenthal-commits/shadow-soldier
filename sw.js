@@ -1,5 +1,5 @@
 // Network first, cache as offline fallback.
-const CACHE = "ss-v13";
+const CACHE = "ss-v15";
 const FILES = ["./", "index.html", "net.js", "lobby.js", "worlds.js", "intro.js", "review.js", "voice.js", "manifest.webmanifest", "icon-192.png", "icon-512.png",
   "https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"];
 self.addEventListener("install", e => {
