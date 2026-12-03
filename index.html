@@ -150,7 +150,7 @@ var PAL={olive:{u:"#5b7240",p:"#46552f",h:"#4f6338",skin:"#d9a97c",eye:"#1a1a1a"
  blue:{u:"#44607e",p:"#33485f",h:"#3b5672",skin:"#d4a37c",eye:"#1a1a1a",boot:"#241a14"},
  grey:{u:"#7d8186",p:"#55595e",h:"#5e6368",skin:"#cf9c76",eye:"#a01010",boot:"#1e1713"}};
 var $=function(i){return document.getElementById(i)},cv=$("cv"),c=cv.getContext("2d"),Wd=720,Ht=360,G=310,R=Math.PI/180,SC=1.5;
-var SKYTOP="#1c0d18",SKYBOT="#050202",camY=0,DOWN=1.6,DUCK=3,DMG=.5,COMBO=.22,ko=null,stop=0,mode=1,M={rw:[0,0],rd:0},lvl=0,carry=null,fs=[],paused=true,asking=null,qb=[],qt=null,tl=0,tab=0,coinsR=0,spB=[null,null];
+var SKYTOP="#1c0d18",SKYBOT="#050202",camY=0,DOWN=1.6,DUCK=3,DMG=.5,WEAK=.12,STRONG=1.8,COMBO=.22,ko=null,stop=0,mode=1,M={rw:[0,0],rd:0},lvl=0,carry=null,fs=[],paused=true,asking=null,qb=[],qt=null,tl=0,tab=0,coinsR=0,spB=[null,null];
 var held=[{l:0,r:0,b:0},{l:0,r:0,b:0}],learned=[{},{}],last=0,shake=0,tm=0,tt,sparks=[],shells=[],names=["שחקן 1","שחקן 2"],rt;
 var S={coins:0,hpL:0,dmgL:0,armL:0,spL:0,own:{knife:0,rifle:0},eq:"fists",gfx:"shadow",snd:1,fighter:"kendo"};
 function save(){try{localStorage.setItem("ss_save2",JSON.stringify(S))}catch(e){}}
@@ -177,7 +177,7 @@ function speak(t,delay){
   speechSynthesis.speak(u)}catch(e){duck(false)}},delay||120);
 }
 function toast(h,ms){var t=$("toast");t.innerHTML=h;t.hidden=false;clearTimeout(tt);tt=setTimeout(function(){t.hidden=true},ms||2600)}
-function F(x,face,pal,name){return{x:x,face:face,pal:pal,name:name,hp:100,max:100,vx:0,y:0,vy:0,act:null,ad:null,t:0,cd:0,blk:false,hit:0,did:false,sure:false,bt:0,ph:0,ai:false,q:null,mult:1,sp:70,armor:1,weapon:null,streak:0,cmul:1,sp2:0,ct:0,cmt:"",pp:null,trail:[],jt:-9,pressT:-9,down:0,wait:null,flip:0,flipT:0,wasLow:false,rdir:1,pend:null,chain:0,did2:false,landed:false,counter:false,low:0,tired:false,sx:0,kb:0,flurry:0,look:"kendo"}}
+function F(x,face,pal,name){return{x:x,face:face,pal:pal,name:name,hp:100,max:100,vx:0,y:0,vy:0,act:null,ad:null,t:0,cd:0,blk:false,hit:0,did:false,sure:false,bt:0,ph:0,ai:false,q:null,mult:1,sp:70,armor:1,weapon:null,streak:0,cmul:1,sp2:0,ct:0,cmt:"",pp:null,trail:[],jt:-9,pressT:-9,down:0,wait:null,flip:0,flipT:0,wasLow:false,rdir:1,boost:false,power:false,guard:0,chain:0,did2:false,landed:false,counter:false,low:0,tired:false,sx:0,kb:0,flurry:0,look:"kendo"}}
 function defFor(f,type){var b=A[type],o={d:b.d,at:b.at,at2:b.at2,rng:b.rng,dmg:b.dmg,cd:b.cd};
  if(type==="punch"&&f.weapon){var w=WEAP[f.weapon];o.rng+=w.r;o.dmg*=w.d;o.cd*=w.c;o.at+=w.a}
  return o}
@@ -249,7 +249,7 @@ function setMode(m){mode=m;$("pc2").hidden=(m!==2);buildCtl();
  :"שחקן 1: A D הליכה · W קפיצה · S חסימה · F אגרוף · G בעיטה · Q מיוחד &nbsp;|&nbsp; שחקן 2: ◀ ▶ הליכה · ▲ קפיצה · ▼ חסימה · K אגרוף · L בעיטה · M מיוחד. התשובות בלי עצירה: שחקן 1 מקשים 1 2 3, שחקן 2 מקשים 8 9 0."}
 function idle(){fs=[F(180,1,PAL.olive,"YOU"),F(540,-1,PAL.grey,"ENEMY")];shells=[];sparks=[]}
 function title(){ko=null;stop=0;idle();clearInterval(qt);asking=null;clearPanels();
- ov("<b>SHADOW SOLDIER</b><div class='help'>בכל מכה מופיעה שאלת אנגלית: בחר את התרגום הנכון והמכה יוצאת, טעית והיריב מכה אותך. המשחק לא נעצר בזמן השאלה. המכה פוגעת רק כשאתה קרוב ליריב. תשובות נכונות ברצף בונות קומבו, ופגיעות ממלאות מד כוח ⚡ למכה מיוחדת. בשחקן יחיד מרוויחים מטבעות 🪙 וקונים שדרוגים ונשק.</div><div class='help'>🪙 "+S.coins+" · נשק: "+(S.eq==="knife"?"סכין":S.eq==="rifle"?"רובה":"ללא")+"</div>");
+ ov("<b>SHADOW SOLDIER</b><div class='help'>המכה יוצאת מיד ומורידה קצת. יחד איתה מופיעה שאלת אנגלית: תשובה נכונה, והמכה הבאה שפוגעת מורידה הרבה 💪. טעות, והיריב מכה אותך. המשחק לא נעצר בזמן השאלה. המכה פוגעת רק כשאתה קרוב ליריב. תשובות נכונות ברצף בונות קומבו, ופגיעות ממלאות מד כוח ⚡ למכה מיוחדת. בשחקן יחיד מרוויחים מטבעות 🪙 וקונים שדרוגים ונשק.</div><div class='help'>🪙 "+S.coins+" · נשק: "+(S.eq==="knife"?"סכין":S.eq==="rifle"?"רובה":"ללא")+"</div>");
  btn("🎮 שחקן יחיד נגד המחשב",function(){startMatch(1)});
  btn("👥 שני שחקנים (על אותו מסך)",function(){startMatch(2)});
  /* worlds.js loads after this script, so the first menu is built without these two */
@@ -330,23 +330,29 @@ function mkQ(){
  return{en:w[0],he:w[1],rev:rev,opts:o.map(function(x){return{t:x[col],ok:x===w}}),key:"w"+w[0],info:"<span class='en'>"+w[0]+"</span> = "+w[1]};
 }
 function idxOf(f){return f===fs[0]?0:1}
-function busy(f){return !!f.q}
 function tryAttack(f,type){
- if(paused||ko||!f||busy(f)||f.down>0||f.act||f.cd>0||f.hit>0||f.ai)return;
+ if(paused||ko||!f||f.down>0||f.act||f.cd>0||f.hit>0||f.ai)return;
  var k=held[idxOf(f)];
  /* off the ground it is a flying kick or a punch to the face */
  if(f.y>0)type=type==="kick"?"air":"airp";
  else if(k.b)type=type==="kick"?"sweep":"lowp";
- f.pressT=tm;f.pend=type;
- ask(f,type);
+ f.pressT=tm;launch(f,type);
 }
-function trySpecial(f){if(paused||ko||!f||busy(f)||f.ai||f.down>0||f.act||f.hit>0||f.sp2<100)return;f.pend=null;f.pressT=-9;ask(f,"special")}
+/* the move starts at once; a word pops up beside it and does not hold it back */
+function launch(f,type){
+ if(f.chain>=2&&!/^(air|aspin)/.test(type)){f.chain=0;type=/punch|upper|lunge|lowp/.test(type)?"dpunch":"kick"===type||/spin|sweep|knee|air/.test(type)?"dkick":type}
+ var ad=defFor(f,type);f.ad=ad;f.act=type;f.t=0;f.did=false;f.did2=false;f.sure=true;f.landed=false;f.counter=false;f.power=false;f.cd=ad.cd;f.flip=0;
+ if(MOVE[type]){f.ct=1.5;f.cmt=MOVE[type]}
+ if(!f.q&&!f.boost)ask(f,type);
+}
+function trySpecial(f){if(paused||ko||!f||f.ai||f.down>0||f.act||f.hit>0||f.sp2<100||f.q&&f.q.type==="special")return;f.pressT=-9;ask(f,"special")}
 function jump(f){
- if(f&&!ko&&!f.ai&&tm-f.pressT<COMBO){
-  var s=f.q,key="type",up={kick:"spin",punch:"upper"};
-  if(s&&up[s[key]]){s[key]=up[s[key]];return}
+ /* up right after a punch or a kick turns it into the upper cut or the spinning kick */
+ if(f&&!paused&&!ko&&!f.ai&&tm-f.pressT<COMBO){
+  var up={punch:"upper",kick:"spin"}[f.act];
+  if(up&&!f.did){f.act=up;f.ad=defFor(f,up);f.cd=f.ad.cd;f.pressT=-9;f.ct=1.5;f.cmt=MOVE[up];return}
  }
- if(f&&!paused&&!ko&&!f.ai&&!f.down&&f.y>2&&!f.act&&f.hit<=0&&f.cd<=0&&!busy(f)&&tm-f.jt>.12){f.flip=0;f.pressT=-9;f.pend="aspin";ask(f,"aspin");return}
+ if(f&&!paused&&!ko&&!f.ai&&!f.down&&f.y>2&&!f.act&&f.hit<=0&&f.cd<=0&&tm-f.jt>.12){f.pressT=-9;launch(f,"aspin");return}
  if(paused||ko||!f||f.ai||f.down>0||f.y>0||f.act||f.hit>0)return;f.flip=0;f.vy=560;f.y=.01;f.jt=tm;sfx("jump")}
 var KEYS2=[["1","2","3"],["8","9","0"]];
 function clearPanels(){for(var i=0;i<2;i++){var p=$("qp"+i);p.hidden=true;p.innerHTML=""}}
@@ -378,16 +384,7 @@ function resolve(f,type,q,ok){
   if(type==="special"){
    var kind=Math.random()<.5?"sdive":"supper";f.flurry=0;f.sp2=0;f.ad=defFor(f,kind);f.act=kind;f.t=0;f.did=false;f.did2=false;f.sure=true;f.landed=false;f.counter=false;f.hit=0;f.y=0;f.vy=0;f.sx=f.x;f.cd=f.ad.cd;
    f.ct=1.6;f.cmt=MOVE[kind];sfx("jump");toast(nm+"💥 "+MOVE[kind]+" "+q.info,3000)}
-  else{
-   f.landed=false;f.counter=false;
-   if(f.chain>=2&&!/^(air|aspin)/.test(type)){f.chain=0;type=/punch|upper|lunge|lowp/.test(type)?"dpunch":"kick"===type||/spin|sweep|knee|air/.test(type)?"dkick":type}
-   var ad=defFor(f,type);f.sure=true;f.ad=ad;
-   f.act=type;f.t=0;f.did=false;f.cd=ad.cd;f.flip=0;
-   /* answered after landing: leap again so the air attack really happens in the air */
-   if(/^(air|aspin)/.test(type)&&f.y<=2){f.y=.01;f.vy=500;f.jt=-9;sfx("jump")}
-   f.did2=false;if(MOVE[type]){f.ct=1.5;f.cmt=MOVE[type]}
-   toast(nm+"✔ "+q.info,3000);
-  }
+  else{f.boost=true;f.ct=0;toast(nm+"✔ "+q.info+"<br>💪 המכה הבאה חזקה!",3000)}
  }else{
   f.streak=0;f.cmul=1;f.chain=0;
   if(type==="special"){f.sp2=Math.floor(f.sp2*.5);toast(nm+"✘ "+q.info,3000)}
@@ -441,21 +438,26 @@ function strike(f,o){
  if(f.counter)dm=5*(o.armor||1);
  if(sp&&mode===1&&f===fs[0])dm+=S.spL*5*(o.armor||1);
  var blocked=!sp&&f.act!=="sweep"&&o.blk&&o.face===-f.face;
+ /* a plain hit takes a little; after a right answer the next one takes a lot (a block saves it for later) */
+ var mine=f.sure&&!f.counter&&!sp,strong=mine&&!blocked&&(f.power||f.boost);
+ if(mine){dm*=strong?STRONG:WEAK;if(strong){f.power=true;f.boost=false;f.ct=1.5;f.cmt="💥 מכה חזקה!"}}
  sfx(blocked?"block":f.weapon&&/punch|upper|lunge|lowp|airp/.test(f.act)?"blade":/punch|upper|lunge|lowp|airp/.test(f.act)?"punch":"kick");
  if(!blocked){o.flip=0;if(isRoll(o))o.act=null}
  if(blocked){dm*=f.sure?.3:.12;spark(o.x+o.face*14,G-100,5,"#ffd27a")}
  else{if(f.act==="lowp"&&f.did2){o.vy=250;o.y=Math.max(o.y,.01);spark(o.x,G-135,14,"#fff2c0");stop=.12}
-  stop=Math.max(stop,.07);o.hit=.28;o.x+=f.face*(/spin/.test(f.act)?62:22);
+  stop=Math.max(stop,.07);o.hit=mine&&!strong?.16:.28;o.x+=f.face*(/spin/.test(f.act)?62:22);
   if(f.act==="upper"){o.vy=340;o.y=Math.max(o.y,.01);o.hit=.5}
   if(/spin/.test(f.act)){o.hit=.45;stop=.12}shake=Math.max(shake,7);
   if(sp){var big=f.act==="supper";o.vy=big?330:300;o.y=Math.max(o.y,.01);o.kb=f.face*(big?720:420);spark(o.x,G-110,60,"#ffd36a");spark(o.x,G-110,30,"#ffffff");sfx("boom");stop=big?.34:.28;o.act=null;o.hit=1;shake=28}
   spark(o.x,G-110-o.y,10,"#ffe9b0")}
+ if(strong){spark(o.x,G-110-o.y,26,"#ffd36a");shake=Math.max(shake,13);stop=Math.max(stop,.14);sfx("boom")}
  o.hp-=dm;f.sp2=Math.min(100,f.sp2+10);o.sp2=Math.min(100,o.sp2+5);
  if(sp)o.down=0;
- if(f.act==="sweep"){o.down=.001;o.act=null;o.hit=0;o.blk=false;o.counter=false;o.y=0;o.vy=0;o.flip=0;o.ct=1.2;o.cmt="נפל!";shake=Math.max(shake,10)}
+ if(f.act==="sweep"&&!(o.guard>tm)){o.guard=tm+DOWN+2.5;o.down=.001;o.act=null;o.hit=0;o.blk=false;o.counter=false;o.y=0;o.vy=0;o.flip=0;o.ct=1.2;o.cmt="נפל!";shake=Math.max(shake,10)}
 }
 function step(f,o,dt){
  f.cd-=dt;f.hit-=dt;f.ct-=dt;f.ph+=Math.abs(f.vx)*dt*.06;
+ if(f.boost){if(f.ct<=1){f.ct=1.2;f.cmt="💪 המכה הבאה חזקה"}if(Math.random()<dt*14)spark(f.x+(Math.random()-.5)*36,G-60-Math.random()*90-f.y,1,"#ffd36a")}
  if(f.down>0){f.down+=dt;f.act=null;if(f.down>=DOWN){f.down=0;if(f.wait){var wq=f.wait;f.wait=null;resolve(f,wq[0],wq[1],wq[2])}}}
  if(f.act){var was=f.t;f.t+=dt;[f.ad.at,f.ad.at2].forEach(function(a){if(a&&was<a*.55&&f.t>=a*.55)sfx("swing")});if(!f.did&&f.t>=f.ad.at){f.did=true;strike(f,o)}if(f.ad.at2&&f.sure&&!f.did2&&f.t>=f.ad.at2){f.did2=true;strike(f,o)}if(f.t>=f.ad.d){f.act=null;f.sure=false;f.counter=false}}
  if(isSpecial(f))fly(f,o);
@@ -1027,8 +1029,8 @@ function keyTable(){
 /* one-click buttons for the two-key moves, shown only to mouse users */
 var MBTN=[["spin","🌀","מסתובבת"],["upper","⤴","אפרקאט"],["sweep","🧹","בעיטה נמוכה"],["lowp","👇","אגרוף נמוך"]];
 function doMove(f,type){
- if(paused||ko||!f||f.ai||busy(f)||f.act||f.cd>0||f.hit>0||f.y>2)return;
- f.pressT=-9;f.pend=type;ask(f,type);
+ if(paused||ko||!f||f.ai||f.down>0||f.act||f.cd>0||f.hit>0||f.y>2)return;
+ f.pressT=-9;launch(f,type);
 }
 function buildCtl(){
  [0,1].forEach(function(i){
